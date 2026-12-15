@@ -85,6 +85,39 @@
     border-color: var(--accent);
     box-shadow: 0 0 0 3px rgba(220,38,38,.1);
   }
+  
+  /* --- NEW CHECKBOX STYLES --- */
+  .checkbox-field {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 24px 0;
+  }
+  .checkbox-field input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .checkbox-field label {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    cursor: pointer;
+    text-transform: none;
+    letter-spacing: normal;
+    font-weight: 400;
+    margin-bottom: 0;
+  }
+  .checkbox-field label a {
+    color: var(--ink);
+    text-decoration: underline;
+    font-weight: 600;
+  }
+  /* --------------------------- */
+
   .divider {
     display: flex;
     align-items: center;
@@ -210,6 +243,12 @@
       <input type="password" id="password" name="password" required placeholder="Min 6 characters" minlength="6" autocomplete="new-password" />
     </div>
 
+    <!-- NEW CHECKBOX ADDED HERE -->
+    <div class="checkbox-field">
+      <input type="checkbox" id="agreeTerms" />
+      <label for="agreeTerms">I have read and agree to the <a href="terms.html" target="_blank">Terms</a> and <a href="privacy.html" target="_blank">Privacy Policy</a>.</label>
+    </div>
+
     <button type="submit" class="btn btn-primary" id="submitBtn">Create Account</button>
   </form>
 
@@ -231,6 +270,7 @@
 
   <a href="index.html" class="back">← Back to Home</a>
 
+  <!-- UPDATED FOOTER LINKS -->
   <p class="footer-note">By signing up, you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</p>
 </div>
 
@@ -241,6 +281,7 @@
   const successMsg = document.getElementById('successMsg');
   const googleBtn = document.getElementById('googleBtn');
   const nameInput = document.getElementById('name');
+  const agreeTerms = document.getElementById('agreeTerms'); // NEW
 
   nameInput.addEventListener('input', function(e) {
     let val = this.value.toLowerCase();
@@ -260,6 +301,14 @@
     e.preventDefault();
     errorMsg.style.display = 'none';
     successMsg.style.display = 'none';
+
+    // NEW: Check if checkbox is ticked
+    if (!agreeTerms.checked) {
+      errorMsg.textContent = 'Please check the box to confirm you have read and agreed to the Terms and Privacy Policy.';
+      errorMsg.style.display = 'block';
+      return;
+    }
+
     btn.disabled = true;
     btn.textContent = 'Creating...';
 
@@ -349,7 +398,6 @@
     const credential = response.credential;
     
     try {
-      // FIXED: Changed from /api/google-auth to /api/google
       const res = await fetch('/api/google', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
