@@ -6,7 +6,7 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { artistName, clientName, clientEmail, age, placement, date, description } = req.body;
+  const { artistName, clientName, clientEmail, age, placement, date, description, imageNames, imageUrls } = req.body;
 
   // Check if all required fields are present
   if (!artistName || !clientName || !clientEmail || !placement || !date || !description) {
@@ -33,11 +33,13 @@ module.exports = async function handler(req, res) {
       clientName: sanitize(clientName),
       clientEmail: sanitize(clientEmail),
       age: clientAge,
-      isMinor: clientAge !== null && clientAge < 18, // This is the magic flag!
+      isMinor: clientAge !== null && clientAge < 18,
       placement: sanitize(placement),
       date: sanitize(date),
       description: sanitize(description),
-      status: 'pending', // This will be 'pending', 'accepted', or 'declined'
+      imageNames: imageNames || [],
+      imageUrls: imageUrls || [],
+      status: 'pending',
       createdAt: new Date()
     });
 

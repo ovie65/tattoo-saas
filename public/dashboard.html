@@ -818,7 +818,12 @@
       }
 
       let imageTagsHtml = '';
-      if (booking.imageNames && booking.imageNames.length > 0) {
+      if (booking.imageUrls && booking.imageUrls.length > 0) {
+        const imgs = booking.imageUrls.map(function(url) {
+          return '<a href="' + url + '" target="_blank"><img src="' + url + '" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); cursor: pointer;" /></a>';
+        }).join('');
+        imageTagsHtml = '<div class="image-list" style="display: flex; gap: 8px; flex-wrap: wrap;">' + imgs + '</div>';
+      } else if (booking.imageNames && booking.imageNames.length > 0) {
         const tags = booking.imageNames.map(function(name) {
           return '<span class="image-tag">📎 ' + name + '</span>';
         }).join('');

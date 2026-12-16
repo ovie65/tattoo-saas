@@ -222,6 +222,23 @@
   const fileInput = document.getElementById('images');
   const fileList = document.getElementById('fileList');
 
+  // --- NEW: Cloudinary Setup (copied from edit-site.html) ---
+  const CLOUD_NAME = 'rm1xu1i6';
+  const UPLOAD_PRESET = 'ink_uploads';
+  const UPLOAD_URL = 'https://api.cloudinary.com/v1_1/' + CLOUD_NAME + '/image/upload';
+
+  async function uploadToCloudinary(file) {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('upload_preset', UPLOAD_PRESET);
+    try {
+      const res = await fetch(UPLOAD_URL, { method: 'POST', body: formData });
+      const data = await res.json();
+      return data.secure_url || null;
+    } catch (err) { return null; }
+  }
+  // ---------------------------------------------------------
+
   const today = new Date();
   const yyyy = today.getFullYear();
   const mm = String(today.getMonth() + 1).padStart(2, '0');
@@ -277,6 +294,18 @@
     btn.disabled = true;
     btn.textContent = 'Sending...';
 
+    // --- NEW: Upload images to Cloudinary before sending booking ---
+    let imageUrls = [];
+    if (fileInput.files.length > 0) {
+      btn.textContent = 'Uploading images...';
+      for (const file of Array.from(fileInput.files)) {
+        const url = await uploadToCloudinary(file);
+        if (url) imageUrls.push(url);
+      }
+      btn.textContent = 'Sending...';
+    }
+    // ---------------------------------------------------------------
+
     const data = {
       artistName: artistName,
       clientName: sanitize(document.getElementById('clientName').value.trim()),
@@ -285,7 +314,8 @@
       placement: sanitize(document.getElementById('placement').value),
       date: dateInput.value,
       description: sanitize(document.getElementById('description').value.trim()),
-      imageNames: Array.from(fileInput.files).map(f => f.name)
+      imageNames: Array.from(fileInput.files).map(f => f.name),
+      imageUrls: imageUrls  // --- NEW: Send the actual image links ---
     };
 
     try {
